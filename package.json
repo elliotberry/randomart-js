@@ -4,6 +4,9 @@
   "description": "Generates a randomart image from a buffer or hexadecimal string",
   "main": "./index.js",
   "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
   "keywords": [
     "randomart",
     "openssh"
