@@ -7,16 +7,3 @@ console.log(renderToString('0dc47788c069d94ab5306b397169389f1783adfcc49596d4562d
 console.log(renderToString('fffa'));
 console.log(renderToString('daddy'));
 console.log(renderToString('deadbeef'));
-/*
-console.log(
-  renderToString('deadbeef', {
-    height: 9,
-    width: 17,
-    trail: true,
-    values: [' ', '.', 'o', '+', '=', '*', 'B', 'O', 'X', '@', '%', '&', '#', '/', '^'],
-    negativeSpace: ' ',
-    border: true,
-    cornerCharacters: ['+', '+', '+', '+'],
-  }),
-);
-*/

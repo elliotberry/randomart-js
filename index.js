@@ -1,12 +1,11 @@
-import {
-  pipe,
-  set,
-  flatten,
-  reverse,
-  splitEvery,
-  equals,
-  lensPath
-} from 'ramda';
+// Immutably sets grid[y][x] = value, returning a new grid
+const setCell = (grid, y, x, value) =>
+  grid.map((row, rowIdx) =>
+    rowIdx === y ? row.map((cell, colIdx) => (colIdx === x ? value : cell)) : row
+  );
+
+// Checks whether a position is at the given coordinates
+const isAt = (position, x, y) => position.x === x && position.y === y;
 
 
 const processOptions = (userProvidedHash, userProvidedOptions = {}) => {
@@ -110,13 +109,10 @@ const hexToBuffer = str => Buffer.from(str, 'hex');
 // The reducer for converting the walk into the grid
 const gridReducer = values => (grid, coord, idx, walk) => {
   if (idx === walk.length - 1) {
-    return pipe(
-      set(lensPath([walk[0].y, walk[0].x]), 'S'),
-      set(lensPath([coord.y, coord.x]), 'E')
-    )(grid);
+    return setCell(setCell(grid, walk[0].y, walk[0].x, 'S'), coord.y, coord.x, 'E');
   }
   const newValue = values[(values.indexOf(grid[coord.y][coord.x]) + 1) % values.length];
-  return set(lensPath([coord.y, coord.x]), newValue, grid);
+  return setCell(grid, coord.y, coord.x, newValue);
 };
 
 // Pretty prints a 2d array (matrix)
@@ -130,7 +126,7 @@ const bufferToBinaryPairs = buffer => {
     let binaryValue = value.toString(2).padStart(8, '0');
     str.push(binaryValue);
   });
-  return flatten(str.map(pipe(splitEvery(2), reverse)));
+  return str.flatMap(bits => bits.match(/../g).reverse());
 };
 
 // Gets the walk from a set of pairs and the box's height and width
@@ -162,7 +158,7 @@ const getWalk = (pairs, width, height) => {
     const moveDownRight = { x: rightX, y: downY };
 
     switch (true) {
-      case equals(position, { x: leftEdge, y: topEdge }):
+      case isAt(position, leftEdge, topEdge):
         switch (pair) {
           case '00':
             return acc.concat(position);
@@ -174,7 +170,7 @@ const getWalk = (pairs, width, height) => {
             return acc.concat(moveDownRight);
         }
         break;
-      case equals(position, { x: rightEdge, y: topEdge }):
+      case isAt(position, rightEdge, topEdge):
         switch (pair) {
           case '00':
             return acc.concat(moveLeft);
@@ -186,7 +182,7 @@ const getWalk = (pairs, width, height) => {
             return acc.concat(moveDown);
         }
         break;
-      case equals(position, { x: leftEdge, y: bottomEdge }):
+      case isAt(position, leftEdge, bottomEdge):
         switch (pair) {
           case '00':
             return acc.concat(moveUp);
@@ -198,7 +194,7 @@ const getWalk = (pairs, width, height) => {
             return acc.concat(moveRight);
         }
         break;
-      case equals(position, { x: rightEdge, y: bottomEdge }):
+      case isAt(position, rightEdge, bottomEdge):
         switch (pair) {
           case '00':
             return acc.concat(moveUpLeft);
